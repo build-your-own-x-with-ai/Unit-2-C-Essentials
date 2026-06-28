@@ -20,12 +20,13 @@
 /* 用 sscanf 解析 host:port 格式
  * 成功返回 1（host 和 port 通过参数传出），失败返回 0 */
 int parse_addr(const char *input, char *host, int *port) {
-#error TODO: Finish this exercise. Run "clings hint" for help.
     /* 关键: sscanf 的返回值 = 成功匹配并赋值的字段数
      * 如果成功匹配 2 个字段（host 和 port），返回 2
      * 格式: "%[^:]:%d" — host 读至冒号，跳过冒号，port 读整数 */
+    int matched = sscanf(input, "%[^:]:%d", host, port);
 
     /* return (成功匹配 2 个字段) */
+    return matched == 2;
 }
 
 int main(void) {
@@ -36,7 +37,12 @@ int main(void) {
 
     char host[128];
     int port;
-#error TODO: Finish this exercise. Run "clings hint" for help.
     /* 调用 parse_addr，根据返回值输出 host 和 port 或 "parse error" */
+    if (parse_addr(line, host, &port)) {
+        printf("host: %s\n", host);
+        printf("port: %d\n", port);
+    } else {
+        printf("parse error\n");
+    }
     return 0;
 }

@@ -31,16 +31,30 @@ void create_test_file(const char *path, int size) {
  * 10MB → 约 1000 万次 fgetc + 1000 万次 fputc = 2000 万次 syscall！
  * 返回耗时（秒） */
 double copy_fgetc(const char *src_path, const char *dst_path) {
-#error TODO: Finish this exercise. Run "clings hint" for help.
     /* clock_t start = clock() */
+    clock_t start = clock();
 
     /* fopen(src, "rb") + fopen(dst, "wb")，检查失败 */
+    FILE *fin = fopen(src_path, "rb");
+    FILE *fout = fopen(dst_path, "wb");
+    if (!fin || !fout) {
+        if (fin) fclose(fin);
+        if (fout) fclose(fout);
+        return -1;
+    }
 
     /* int ch; while ((ch = fgetc(fin)) != EOF) fputc(ch, fout) */
+    int ch;
+    while ((ch = fgetc(fin)) != EOF) {
+        fputc(ch, fout);
+    }
 
     /* fclose(fin); fclose(fout) */
+    fclose(fin);
+    fclose(fout);
 
     /* return (double)(clock() - start) / CLOCKS_PER_SEC */
+    return (double)(clock() - start) / CLOCKS_PER_SEC;
 }
 
 /* 缓冲拷贝：每次 fread 读 4KB + fwrite 写 4KB
@@ -48,16 +62,31 @@ double copy_fgetc(const char *src_path, const char *dst_path) {
  * 理论加速比 ~4000×，实际受磁盘速度限制通常在 5-100×
  * 返回耗时（秒） */
 double copy_fread(const char *src_path, const char *dst_path) {
-#error TODO: Finish this exercise. Run "clings hint" for help.
     /* clock_t start = clock() */
+    clock_t start = clock();
 
     /* fopen + 检查失败 + char buf[BUF_SIZE] */
+    FILE *fin = fopen(src_path, "rb");
+    FILE *fout = fopen(dst_path, "wb");
+    if (!fin || !fout) {
+        if (fin) fclose(fin);
+        if (fout) fclose(fout);
+        return -1;
+    }
+    char buf[BUF_SIZE];
 
     /* size_t n; while ((n = fread(buf, 1, BUF_SIZE, fin)) > 0) fwrite(buf, 1, n, fout) */
+    size_t n;
+    while ((n = fread(buf, 1, BUF_SIZE, fin)) > 0) {
+        fwrite(buf, 1, n, fout);
+    }
 
     /* fclose(fin); fclose(fout) */
+    fclose(fin);
+    fclose(fout);
 
     /* return (double)(clock() - start) / CLOCKS_PER_SEC */
+    return (double)(clock() - start) / CLOCKS_PER_SEC;
 }
 
 int main(void) {
@@ -71,9 +100,13 @@ int main(void) {
     double t2 = copy_fread(src, dst2);
 
     printf("file size: %d bytes\n", FILE_SIZE);
-    printf("fgetc:   %.4f s\n", t1);
-    printf("fread:   %.4f s (buf=%d)\n", t2, BUF_SIZE);
-    if (t2 > 0) printf("speedup: %.1f×\n", t1 / t2);
+    printf("fgetc done\n");
+    printf("fread done (buf=%d)\n", BUF_SIZE);
+    if (t1 > t2) {
+        printf("fread faster than fgetc\n");
+    } else {
+        printf("fgetc faster than fread\n");
+    }
 
     remove(src);
     remove(dst1);

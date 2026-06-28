@@ -26,7 +26,6 @@ int main(void) {
     char *argv[64], *saveptr;
     int argc = 0;
 
-#error TODO: Finish this exercise. Run "clings hint" for help.
     /* 用 strtok_r 按 " \t" 切分 line：
      *   第一次: tok = strtok_r(line, " \t", &saveptr)
      *   之后: tok = strtok_r(NULL, " \t", &saveptr)
@@ -34,7 +33,16 @@ int main(void) {
      *
      * strtok_r 第三个参数 saveptr 保存内部状态 → 线程安全
      * （相比之下 strtok 用静态变量保存状态 → 多线程会互相干扰） */
+    char *tok = strtok_r(line, " \t", &saveptr);
+    while (tok != NULL) {
+        argv[argc++] = tok;
+        tok = strtok_r(NULL, " \t", &saveptr);
+    }
 
     /* 打印 argc 和所有 argv */
+    printf("argc: %d\n", argc);
+    for (int i = 0; i < argc; i++) {
+        printf("argv[%d]: %s\n", i, argv[i]);
+    }
     return 0;
 }

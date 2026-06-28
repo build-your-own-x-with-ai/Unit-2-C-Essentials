@@ -17,22 +17,37 @@
 
 /* 实现 my_memcpy — void* 转为 char*，逐字节拷贝 */
 void *my_memcpy(void *dest, const void *src, size_t n) {
-#error TODO: Finish this exercise. Run "clings hint" for help.
     /* 将 void* 转为 char*，这样才能逐字节操作 */
+    char *d = (char *)dest;
+    const char *s = (const char *)src;
 
     /* 逐字节拷贝：循环 n 次，每次拷贝一个字节 */
+    for (size_t i = 0; i < n; i++) {
+        d[i] = s[i];
+    }
 
     /* 返回 dest */
+    return dest;
 }
 
 int main(void) {
     char src[256], dest[256] = {0};
-#error TODO: Finish this exercise. Run "clings hint" for help.
     /* 用 fgets 读一行到 src，去掉末尾的 '\n' */
+    if (!fgets(src, sizeof(src), stdin)) {
+        return 1;
+    }
+    for (int i = 0; src[i]; i++) {
+        if (src[i] == '\n') {
+            src[i] = '\0';
+            break;
+        }
+    }
 
     /* 调用 my_memcpy 将 src 拷贝到 dest（包括结尾 '\0'）。
      * 提示：要拷贝的字节数 = strlen(src) + 1（+1 是把 '\0' 也拷过去） */
+    my_memcpy(dest, src, strlen(src) + 1);
 
     /* printf 打印 dest，验证拷贝结果正确 */
+    printf("%s\n", dest);
     return 0;
 }

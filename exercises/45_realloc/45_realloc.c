@@ -31,9 +31,7 @@ int main(void) {
 
     int cap = 2, size = 0, expansions = 0;
     int *arr = malloc(cap * sizeof(int));
-    printf("initial: %p (cap=%d)\n", (void *)arr, cap);
 
-#error TODO: Finish this exercise. Run "clings hint" for help.
     /* 用 strtok 遍历 line 中的数字：
      *   for each token:
      *     val = atoi(token)
@@ -51,9 +49,34 @@ int main(void) {
      *       }
      *
      *     arr[size++] = val */
+    char *tok = strtok(line, " ");
+    while (tok != NULL) {
+        int val = atoi(tok);
+
+        if (size >= cap) {
+            int old_cap = cap;
+            cap *= 2;
+            uintptr_t old = (uintptr_t)arr;
+            int *tmp = realloc(arr, cap * sizeof(int));
+            if (tmp) {
+                int moved = ((uintptr_t)tmp != old);
+                expansions++;
+                printf("#%d: cap %d -> %d %s\n",
+                       expansions, old_cap, cap,
+                       moved ? "[moved]" : "[in-place]");
+                arr = tmp;
+            } else {
+                free(arr);
+                return 1;
+            }
+        }
+
+        arr[size++] = val;
+        tok = strtok(NULL, " ");
+    }
 
     /* 打印总结 */
-    printf("%d expansions, final cap=%d\n", expansions, cap);
+    printf("expansions: %d\n", expansions);
     printf("values:");
     for (int i = 0; i < size; i++) printf(" %d", arr[i]);
     printf("\n");

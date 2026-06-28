@@ -27,27 +27,44 @@ char pop(char *stack, int *top) { return stack[(*top)--]; }
 /* 判断 open 和 close 是否是一对匹配的括号
  * 支持 () [] {} 三种 */
 int is_match(char open, char close) {
-#error TODO: Finish this exercise. Run "clings hint" for help.
     /* 逐一检查三种配对：( 配 )、[ 配 ]、{ 配 } */
+    if (open == '(' && close == ')') return 1;
+    if (open == '[' && close == ']') return 1;
+    if (open == '{' && close == '}') return 1;
 
     /* 任意一种匹配返回 1，都不匹配返回 0 */
+    return 0;
 }
 
 /* 用栈检测括号是否全部正确配对 */
 int check_brackets(const char *s) {
-#error TODO: Finish this exercise. Run "clings hint" for help.
     /* 创建栈（char 数组 + top 索引） */
+    char stack[MAX];
+    int top = -1;
 
     /* 遍历字符串 s 的每个字符：
-
      *   - 如果是左括号 ( [ { → 入栈
-
      *   - 如果是右括号 ) ] } → 检查：
      *        若栈空（右括号多了）→ 失败
      *        若栈顶不是对应的左括号 → 失败
      *        否则出栈（匹配成功） */
+    for (int i = 0; s[i]; i++) {
+        char c = s[i];
+        if (c == '(' || c == '[' || c == '{') {
+            push(stack, &top, c);
+        } else if (c == ')' || c == ']' || c == '}') {
+            if (is_empty(top)) {
+                return 0;
+            }
+            char open = pop(stack, &top);
+            if (!is_match(open, c)) {
+                return 0;
+            }
+        }
+    }
 
     /* 循环结束后：栈空 = 成功，栈非空 = 有多余的左括号 */
+    return is_empty(top);
 }
 
 int main(void) {
